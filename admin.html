@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Labour Manager Pro</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "dark-bg": "#0f172a",
+                        "dark-card": "#1e293b",
+                    },
+                    fontFamily: {
+                        sans: ['Public Sans', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .sidebar-active { background-color: #ec5b13; color: white; }
+        .full-screen-overlay {
+            position: fixed; inset: 0; z-index: 50; background-color: #f8fafc;
+            transform: translateX(100%); transition: transform 0.3s ease-in-out;
+            display: flex; flex-direction: column;
+        }
+        .full-screen-overlay.active { transform: translateX(0); }
+        .dark .full-screen-overlay { background-color: #0f172a; }
+        
+        /* Checkbox Style */
+        .user-checkbox:checked + div { border-color: #ec5b13; background-color: #fff7ed; }
+        .dark .user-checkbox:checked + div { background-color: #ec5b13; color: white; border-color: #ec5b13; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-slate-800 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-20 hidden bg-black/50 md:hidden"></div>
+
+    <div id="admin-panel" class="min-h-screen flex relative">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white dark:bg-dark-card border-r border-gray-200 dark:border-gray-700 flex flex-col fixed h-full z-30 transition-transform duration-300 transform -translate-x-full md:translate-x-0" id="sidebar">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-3xl">shield_person</span>
+                <h1 class="text-xl font-bold tracking-tight">Manager Pro</h1>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors">
+                    <span class="material-symbols-outlined">dashboard</span> Dashboard
+                </button>
+                <button onclick="switchTab('users')" id="nav-users" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined">group</span> Users List
+                </button>
+                <button onclick="switchTab('withdrawals')" id="nav-withdrawals" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined">payments</span> Withdrawals
+                    <span id="pending-badge" class="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <!-- NEW BUTTONS -->
+                <button onclick="switchTab('download')" id="nav-download" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined">cloud_download</span> Download App
+                </button>
+                <button onclick="switchTab('notifications')" id="nav-notifications" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined">notifications</span> Notification
+                </button>
+                <button onclick="switchTab('share')" id="nav-share" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined">share</span> Share Link
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium">Dark Mode</span>
+                    <button id="theme-toggle" class="w-10 h-6 bg-gray-300 rounded-full relative transition-colors dark:bg-primary">
+                        <div class="w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform dark:translate-x-4"></div>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 md:ml-64 p-6 overflow-y-auto h-screen relative">
+            <!-- Mobile Header -->
+            <div class="md:hidden flex items-center justify-between mb-6">
+                <button onclick="toggleSidebar()" class="p-2 bg-white dark:bg-dark-card rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <span class="material-symbols-outlined text-gray-700 dark:text-gray-200">menu</span>
+                </button>
+                <h1 class="text-lg font-bold text-gray-800 dark:text-white">Admin Panel</h1>
+                <div class="w-8"></div>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div id="tab-dashboard" class="space-y-6 animate-fade">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Dashboard Overview</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Stats Cards -->
+                    <div class="bg-white dark:bg-dark-card p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Users</p>
+                        <h3 id="stat-users" class="text-3xl font-bold mt-1 text-slate-800 dark:text-white">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-dark-card p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Labours</p>
+                        <h3 id="stat-labour" class="text-3xl font-bold mt-1 text-slate-800 dark:text-white">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-dark-card p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Conductors</p>
+                        <h3 id="stat-conductor" class="text-3xl font-bold mt-1 text-slate-800 dark:text-white">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-dark-card p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Rooms</p>
+                        <h3 id="stat-room" class="text-3xl font-bold mt-1 text-slate-800 dark:text-white">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS TAB (Updated with Block/Unblock) -->
+            <div id="tab-users" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">User Management</h2>
+                <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-800 dark:text-gray-400">
+                                <tr>
+                                    <th class="px-6 py-4">User Info</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4">Actions</th>
+                                    <th class="px-6 py-4">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr><td colspan="4" class="text-center py-6">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WITHDRAWALS TAB -->
+            <div id="tab-withdrawals" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Withdrawal Requests</h2>
+                <div id="withdrawal-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                <h3 class="font-bold mt-8 text-lg text-gray-800 dark:text-white">History</h3>
+                <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-800 dark:text-gray-400">
+                            <tr>
+                                <th class="px-6 py-3">User</th><th class="px-6 py-3">Amount</th><th class="px-6 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="withdraw-history-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOWNLOAD APP TAB (New) -->
+            <div id="tab-download" class="hidden space-y-6 h-full flex flex-col">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">App Settings</h2>
+                <div class="bg-white dark:bg-dark-card p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex-1 max-h-[500px] flex flex-col justify-center items-center text-center">
+                    <span class="material-symbols-outlined text-6xl text-primary mb-4">android</span>
+                    <h3 class="text-xl font-bold mb-2">Manage Download Link</h3>
+                    <p class="text-sm text-gray-500 mb-6">Enter the direct URL for the APK file. This will update the "Download App" button in the user app.</p>
+                    
+                    <div class="w-full max-w-md space-y-4">
+                        <input type="url" id="app-url-input" placeholder="https://example.com/app.apk" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800 p-4 shadow-sm focus:ring-primary focus:border-primary transition-colors">
+                        <button id="save-url-btn" class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:opacity-90 transition-opacity shadow-lg shadow-orange-500/30">Save URL</button>
+                    </div>
+                    
+                    <a id="test-url-btn" href="#" target="_blank" class="mt-6 text-primary text-sm hover:underline flex items-center gap-1 hidden">
+                        Test Link <span class="material-symbols-outlined text-sm">open_in_new</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS TAB (New) -->
+            <div id="tab-notifications" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Send Notification</h2>
+                
+                <!-- Composition Box -->
+                <div class="bg-white dark:bg-dark-card p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Target Audience</label>
+                    <select id="notif-target-select" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800 p-3 mb-4 focus:ring-primary focus:border-primary">
+                        <option value="all">All Users</option>
+                        <option value="specific">Select Specific User(s)</option>
+                    </select>
+
+                    <div id="selected-users-preview" class="hidden mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm">
+                        <span id="selected-count">0</span> users selected. <button onclick="openUserSelectionModal()" class="text-primary font-bold ml-2 underline">Edit Selection</button>
+                    </div>
+
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                    <textarea id="notif-message" rows="4" placeholder="Enter your notification message here..." class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800 p-3 mb-4 focus:ring-primary focus:border-primary"></textarea>
+                    
+                    <button id="send-notif-btn" class="bg-primary text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition shadow-lg shadow-orange-500/30">Send Notification</button>
+                </div>
+
+                <!-- Notification History -->
+                <h3 class="font-bold text-lg text-gray-800 dark:text-white mt-6">History</h3>
+                <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                    <div id="notif-history-list" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <p class="text-center py-6 text-gray-400">Loading history...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHARE LINK TAB (New) -->
+            <div id="tab-share" class="hidden space-y-6 h-full flex flex-col">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Share Link Settings</h2>
+                <div class="bg-white dark:bg-dark-card p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex-1 max-h-[500px] flex flex-col justify-center items-center text-center">
+                    <span class="material-symbols-outlined text-6xl text-primary mb-4">share</span>
+                    <h3 class="text-xl font-bold mb-2">Manage Share Link</h3>
+                    <p class="text-sm text-gray-500 mb-6">Enter the URL for sharing. This link will be used in the user app for sharing purposes.</p>
+                    
+                    <div class="w-full max-w-md space-y-4">
+                        <input type="url" id="share-url-input" placeholder="https://example.com/share" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-800 p-4 shadow-sm focus:ring-primary focus:border-primary transition-colors">
+                        <button id="save-share-url-btn" class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:opacity-90 transition-opacity shadow-lg shadow-orange-500/30">Save URL</button>
+                    </div>
+                    
+                    <a id="test-share-url-btn" href="#" target="_blank" class="mt-6 text-primary text-sm hover:underline flex items-center gap-1 hidden">
+                        Test Link <span class="material-symbols-outlined text-sm">open_in_new</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Details Full Screen Overlay -->
+    <div id="user-details-screen" class="full-screen-overlay overflow-y-auto">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-4 bg-white dark:bg-dark-card sticky top-0 z-10">
+            <button onclick="closeUserDetailScreen()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <h2 class="text-xl font-bold" id="detail-screen-name">User Details</h2>
+        </div>
+        
+        <div class="p-6 max-w-4xl mx-auto w-full">
+            <div class="bg-white dark:bg-dark-card p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+                 <div class="flex items-center gap-4 mb-4">
+                    <div class="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-2xl font-bold border-2 border-primary/20">
+                        <span id="detail-initial">U</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold" id="detail-name">Loading...</h1>
+                        <p class="text-gray-500" id="detail-mobile">...</p>
+                    </div>
+                 </div>
+                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                     <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg"><p class="text-xs text-gray-500">Balance</p><p class="font-bold text-green-600 text-lg" id="detail-balance">₹0</p></div>
+                     <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg"><p class="text-xs text-gray-500">Promo Code</p><p class="font-bold text-lg" id="detail-promo">...</p></div>
+                     <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg"><p class="text-xs text-gray-500">Status</p><p class="font-bold text-lg" id="detail-status">Active</p></div>
+                     <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg"><p class="text-xs text-gray-500">Joined</p><p class="font-bold text-lg" id="detail-joined">-</p></div>
+                 </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-xl text-center border border-orange-100 dark:border-orange-800">
+                    <p class="text-xs text-orange-600 font-bold uppercase">Labour</p>
+                    <p class="text-3xl font-bold text-orange-700 dark:text-orange-400" id="detail-cnt-labour">0</p>
+                </div>
+                <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl text-center border border-purple-100 dark:border-purple-800">
+                    <p class="text-xs text-purple-600 font-bold uppercase">Conductor</p>
+                    <p class="text-3xl font-bold text-purple-700 dark:text-purple-400" id="detail-cnt-conductor">0</p>
+                </div>
+                <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl text-center border border-green-100 dark:border-green-800">
+                    <p class="text-xs text-green-600 font-bold uppercase">Room</p>
+                    <p class="text-3xl font-bold text-green-700 dark:text-green-400" id="detail-cnt-room">0</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <h3 class="font-bold text-lg mb-4">Recent Activity</h3>
+            <div id="detail-activity-list" class="space-y-3">
+                 <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- User Selection Modal (For Notifications) -->
+    <div id="user-selection-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-dark-card w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[80vh]">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                <h3 class="font-bold">Select Users</h3>
+                <button onclick="document.getElementById('user-selection-modal').classList.add('hidden')" class="text-gray-500 hover:text-red-500"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-2" id="user-selection-list">
+                <!-- Checkboxes List -->
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                <button onclick="confirmUserSelection()" class="w-full bg-primary text-white py-3 rounded-lg font-bold">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQHKJvI_FBqClddSho75Xz6w4vjXbt_w0",
+            authDomain: "spin-and-win-d4217.firebaseapp.com",
+            databaseURL: "https://spin-and-win-d4217-default-rtdb.firebaseio.com",
+            projectId: "spin-and-win-d4217",
+            storageBucket: "spin-and-win-d4217.firebasestorage.app",
+            messagingSenderId: "1000691452468",
+            appId: "1:1000691452468:web:723e6e050faf6423e99861"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        let selectedUserIds = [];
+
+        // --- Navigation ---
+        function switchTab(tabName) {
+            document.querySelectorAll('aside nav button').forEach(btn => {
+                btn.classList.remove('sidebar-active', 'text-white');
+                btn.classList.add('text-gray-500', 'hover:bg-gray-100', 'dark:hover:bg-gray-800');
+            });
+            const activeBtn = document.getElementById('nav-' + tabName);
+            if(activeBtn) {
+                activeBtn.classList.add('sidebar-active', 'text-white');
+                activeBtn.classList.remove('text-gray-500', 'hover:bg-gray-100');
+            }
+
+            ['dashboard', 'users', 'withdrawals', 'download', 'notifications', 'share'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            if(window.innerWidth < 768) toggleSidebar();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // --- Theme ---
+        const themeToggle = document.getElementById('theme-toggle');
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        });
+
+        // --- DASHBOARD & GENERAL DATA ---
+        function initListeners() {
+            database.ref('users').on('value', snapshot => {
+                const users = snapshot.val();
+                let count = 0;
+                const tbody = document.getElementById('users-table-body');
+                tbody.innerHTML = '';
+
+                if(users) {
+                    count = Object.keys(users).length;
+                    document.getElementById('stat-users').innerText = count;
+                    
+                    Object.entries(users).forEach(([uid, user]) => {
+                        const isBlocked = user.isBlocked === true;
+                        const statusBadge = isBlocked 
+                            ? `<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Blocked</span>`
+                            : `<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Active</span>`;
+                        
+                        const blockBtnText = isBlocked ? "Unblock" : "Block";
+                        const blockBtnClass = isBlocked ? "text-green-600 hover:bg-green-50" : "text-red-500 hover:bg-red-50";
+                        const blockIcon = isBlocked ? "check_circle" : "block";
+
+                        const row = `
+                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">${user.name ? user.name.charAt(0) : 'U'}</div>
+                                        <div><div class="font-bold text-sm">${user.name}</div><div class="text-xs text-gray-400">${user.mobile}</div></div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">${statusBadge}</td>
+                                <td class="px-6 py-4">
+                                    <button onclick="toggleUserBlock('${uid}', ${isBlocked})" class="flex items-center gap-1 text-xs border border-gray-200 dark:border-gray-600 px-2 py-1 rounded ${blockBtnClass}">
+                                        <span class="material-symbols-outlined text-sm">${blockIcon}</span> ${blockBtnText}
+                                    </button>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <button onclick="openUserDetailScreen('${uid}', '${user.name}', '${user.mobile}', '${user.balance}', '${user.promoCode}', ${isBlocked})" class="text-primary hover:underline font-bold text-xs">View Full</button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                }
+            });
+
+            // Counts
+            ['labour', 'conductor', 'room'].forEach(node => {
+                database.ref(node).on('value', s => document.getElementById(`stat-${node}`).innerText = s.exists() ? Object.keys(s.val()).length : 0);
+            });
+            
+            // Withdrawals (Simplified for brevity)
+            database.ref('withdraw').on('value', s => {
+                const data = s.val();
+                const list = document.getElementById('withdrawal-list');
+                const history = document.getElementById('withdraw-history-body');
+                list.innerHTML = ''; history.innerHTML = '';
+                if(data) {
+                    Object.entries(data).forEach(([key, item]) => {
+                        if(item.status === 'Pending') {
+                            list.innerHTML += `<div class="bg-white dark:bg-dark-card p-4 rounded-xl shadow border-l-4 border-primary"><h3 class="font-bold">₹${item.amount}</h3><p class="text-xs text-gray-500">${item.bankDetails.holderName}</p><div class="mt-2 flex gap-2"><button onclick="updWithdraw('${key}','Success','${item.userid}',${item.amount})" class="bg-green-500 text-white px-3 py-1 rounded text-xs">Approve</button><button onclick="updWithdraw('${key}','Rejected','${item.userid}',${item.amount})" class="bg-red-500 text-white px-3 py-1 rounded text-xs">Reject</button></div></div>`;
+                        } else {
+                            history.innerHTML += `<tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700"><td class="px-6 py-3">${item.bankDetails.holderName}</td><td class="px-6 py-3">₹${item.amount}</td><td class="px-6 py-3 text-${item.status==='Success'?'green':'red'}-500 font-bold">${item.status}</td></tr>`;
+                        }
+                    });
+                }
+            });
+
+            // DOWNLOAD APP: Realtime Listen for appLink
+            database.ref('settings/appLink').on('value', snap => {
+                const url = snap.val() || "";
+                appUrlInput.value = url;
+                if(url) {
+                    testBtn.href = url;
+                    testBtn.classList.remove('hidden');
+                } else {
+                    testBtn.classList.add('hidden');
+                }
+            });
+
+            // SHARE LINK: Realtime Listen for shareLink
+            database.ref('settings/shareLink').on('value', snap => {
+                const url = snap.val() || "";
+                shareUrlInput.value = url;
+                if(url) {
+                    testShareBtn.href = url;
+                    testShareBtn.classList.remove('hidden');
+                } else {
+                    testShareBtn.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- BLOCK / UNBLOCK LOGIC ---
+        function toggleUserBlock(uid, currentStatus) {
+            const action = currentStatus ? "Unblock" : "Block";
+            if(confirm(`Are you sure you want to ${action} this user?`)) {
+                database.ref(`users/${uid}`).update({ isBlocked: !currentStatus })
+                .then(() => alert(`User ${action}ed successfully.`));
+            }
+        }
+
+        // --- USER DETAILS FULL SCREEN ---
+        function openUserDetailScreen(uid, name, mobile, balance, promo, isBlocked) {
+            const screen = document.getElementById('user-details-screen');
+            screen.classList.add('active');
+            
+            document.getElementById('detail-screen-name').innerText = name;
+            document.getElementById('detail-name').innerText = name;
+            document.getElementById('detail-mobile').innerText = mobile;
+            document.getElementById('detail-balance').innerText = '₹' + (balance || 0);
+            document.getElementById('detail-promo').innerText = promo;
+            document.getElementById('detail-status').innerText = isBlocked ? "Blocked" : "Active";
+            document.getElementById('detail-status').className = `font-bold text-lg ${isBlocked ? 'text-red-500' : 'text-green-500'}`;
+            document.getElementById('detail-initial').innerText = name.charAt(0);
+
+            // Fetch Counts
+            ['labour', 'conductor', 'room'].forEach(type => {
+                database.ref(type).orderByChild('userid').equalTo(uid).once('value', s => {
+                    document.getElementById(`detail-cnt-${type}`).innerText = s.exists() ? Object.keys(s.val()).length : 0;
+                });
+            });
+
+            // Fetch Activity
+            const actList = document.getElementById('detail-activity-list');
+            actList.innerHTML = '<p class="text-center text-gray-400">Loading...</p>';
+            database.ref('addwork').orderByChild('userid').equalTo(uid).limitToLast(10).once('value', s => {
+                actList.innerHTML = '';
+                if(s.exists()) {
+                    Object.values(s.val()).reverse().forEach(work => {
+                        let badge = work.amount ? `<span class="text-green-500">+${work.amount}</span>` : `<span class="text-orange-500">-${work.advance}</span>`;
+                        actList.innerHTML += `<div class="bg-gray-50 dark:bg-gray-800 p-3 rounded flex justify-between items-center"><p class="text-sm font-bold">${work.name}<br><span class="text-xs font-normal text-gray-400">${work.date}</span></p>${badge}</div>`;
+                    });
+                } else {
+                    actList.innerHTML = '<p class="text-center text-gray-400">No recent activity.</p>';
+                }
+            });
+        }
+
+        function closeUserDetailScreen() {
+            document.getElementById('user-details-screen').classList.remove('active');
+        }
+
+        // --- DOWNLOAD APP LOGIC ---
+        const appUrlInput = document.getElementById('app-url-input');
+        const testBtn = document.getElementById('test-url-btn');
+
+        // Note: The realtime listener for appLink is now part of initListeners()
+        
+        document.getElementById('save-url-btn').addEventListener('click', () => {
+            const url = appUrlInput.value.trim();
+            if(!url) return alert("Please enter a valid URL");
+            database.ref('settings/appLink').set(url)
+            .then(() => alert("App Link Saved Successfully!"));
+        });
+
+        // --- SHARE LINK LOGIC ---
+        const shareUrlInput = document.getElementById('share-url-input');
+        const testShareBtn = document.getElementById('test-share-url-btn');
+
+        document.getElementById('save-share-url-btn').addEventListener('click', () => {
+            const url = shareUrlInput.value.trim();
+            if(!url) return alert("Please enter a valid URL");
+            database.ref('settings/shareLink').set(url)
+            .then(() => alert("Share Link Saved Successfully!"));
+        });
+
+        // --- NOTIFICATION LOGIC ---
+        const notifSelect = document.getElementById('notif-target-select');
+        const userPreview = document.getElementById('selected-users-preview');
+        
+        notifSelect.addEventListener('change', function() {
+            if(this.value === 'specific') {
+                userPreview.classList.remove('hidden');
+                openUserSelectionModal();
+            } else {
+                userPreview.classList.add('hidden');
+                selectedUserIds = [];
+            }
+        });
+
+        function openUserSelectionModal() {
+            document.getElementById('user-selection-modal').classList.remove('hidden');
+            const list = document.getElementById('user-selection-list');
+            list.innerHTML = 'Loading...';
+            
+            database.ref('users').once('value', snap => {
+                list.innerHTML = '';
+                snap.forEach(child => {
+                    const u = child.val();
+                    const isChecked = selectedUserIds.includes(child.key) ? 'checked' : '';
+                    list.innerHTML += `
+                        <label class="cursor-pointer block">
+                            <input type="checkbox" class="hidden user-checkbox" value="${child.key}" ${isChecked}>
+                            <div class="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 flex justify-between items-center transition-colors">
+                                <span class="font-medium">${u.name}</span>
+                                <span class="text-xs text-gray-400">${u.mobile}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+            });
+        }
+
+        function confirmUserSelection() {
+            selectedUserIds = Array.from(document.querySelectorAll('.user-checkbox:checked')).map(cb => cb.value);
+            document.getElementById('selected-count').innerText = selectedUserIds.length;
+            document.getElementById('user-selection-modal').classList.add('hidden');
+        }
+
+        document.getElementById('send-notif-btn').addEventListener('click', () => {
+            const msg = document.getElementById('notif-message').value.trim();
+            const target = notifSelect.value;
+            
+            if(!msg) return alert("Please enter a message.");
+            if(target === 'specific' && selectedUserIds.length === 0) return alert("Please select at least one user.");
+
+            const payload = {
+                message: msg,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                target: target === 'all' ? 'All Users' : `${selectedUserIds.length} Specific Users`,
+                userIds: target === 'all' ? null : selectedUserIds
+            };
+
+            database.ref('notifications').push(payload).then(() => {
+                alert("Notification Sent!");
+                document.getElementById('notif-message').value = '';
+                notifSelect.value = 'all';
+                userPreview.classList.add('hidden');
+                selectedUserIds = [];
+            });
+        });
+
+        // Load Notif History
+        database.ref('notifications').limitToLast(10).on('value', snap => {
+            const list = document.getElementById('notif-history-list');
+            list.innerHTML = '';
+            if(snap.exists()) {
+                Object.values(snap.val()).reverse().forEach(n => {
+                    list.innerHTML += `
+                        <div class="p-4 flex flex-col gap-1">
+                            <div class="flex justify-between">
+                                <span class="text-xs font-bold uppercase text-primary">${n.target}</span>
+                                <span class="text-xs text-gray-400">${n.date} ${n.time}</span>
+                            </div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">${n.message}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                list.innerHTML = '<p class="text-center py-6 text-gray-400">No history found.</p>';
+            }
+        });
+
+        // Withdraw Update Helper
+        function updWithdraw(key, status, uid, amt) {
+            if(!confirm(`Mark as ${status}?`)) return;
+            if(status === 'Rejected') {
+                database.ref(`users/${uid}/balance`).transaction(c => (c||0) + amt);
+            }
+            database.ref(`withdraw/${key}`).update({status});
+        }
+
+        initListeners();
+    </script>
+</body>
+</html>
