@@ -40,6 +40,7 @@
         body {
             font-family: 'Public Sans', 'Poppins', sans-serif;
             min-height: max(884px, 100dvh);
+            overflow-x: hidden; /* Prevent horizontal scroll during swipe */
         }
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -78,6 +79,31 @@
         }
         .dark .dialog-content { background-color: #1e293b; color: white; }
         .dialog-overlay.show .dialog-content { transform: translateY(0); }
+
+        /* --- FIX: Center Floating Dialog Styles --- */
+        #clear-selection-dialog .dialog-content {
+            bottom: auto;
+            top: 50%;
+            left: 50%;
+            right: auto;
+            width: 90%;
+            max-width: 320px;
+            border-radius: 1.5rem;
+            transform: translate(-50%, -50%) !important;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        /* Animation for Center Dialog */
+        #clear-selection-dialog.show .dialog-content {
+            animation: popInCenter 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        @keyframes popInCenter {
+            from { opacity: 0; transform: translate(-50%, -45%) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        /* ------------------------------------------ */
 
         /* Toast Message */
         #toast-box {
@@ -187,6 +213,32 @@
             color: white;
             border-color: #ec5b13;
         }
+
+        /* Selection Mode Styles */
+        .history-item-selected {
+            border-left: 4px solid #ec5b13 !important;
+            background-color: rgba(236, 91, 19, 0.05);
+        }
+        .dark .history-item-selected {
+            background-color: rgba(236, 91, 19, 0.15);
+        }
+        
+        /* Floating Dialog Animation */
+        .fade-in-up {
+            animation: fadeInUp 0.3s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* Notification Swipe Styles */
+        .notification-item {
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out, height 0.2s ease-out;
+            touch-action: pan-y; /* Allow vertical scroll, handle horizontal in JS */
+            position: relative;
+            overflow: hidden;
+        }
     </style>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col selection:bg-primary selection:text-white transition-colors duration-300">
@@ -252,7 +304,7 @@
     <header id="main-header" class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between transition-all duration-300">
         <div class="flex items-center gap-3">
             <div class="relative">
-                <img alt="User Profile" class="w-10 h-10 rounded-full object-cover border-2 border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUKvT3-9wsXtOXuexCaR4tiCdUDIasbk5S86_Kb7UTVUKQynrMvwS7CQwGtG-y4bKuEHG0AcZiK38pT0qy4NO4Qk0XTxQ8J-MzZiy5bbfdg38hbjAmggQ2rXdgDFYj47Xa2tfniztNBvpHFcgdDFtNSaQGblhHzy-DsyL5JhFyo-32ust-621SzcqfyL-SENSjuDpfd3lt5q16qZDJwXd8EGbkju_tRw8mNp_IZ9Dja8SuYuW_9QP6u39_ivI5O1WvVJzGQU8szl7C"/>
+                <img id="header-profile-img" alt="User Profile" class="w-10 h-10 rounded-full object-cover border-2 border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUKvT3-9wsXtOXuexCaR4tiCdUDIasbk5S86_Kb7UTVUKQynrMvwS7CQwGtG-y4bKuEHG0AcZiK38pT0qy4NO4Qk0XTxQ8J-MzZiy5bbfdg38hbjAmggQ2rXdgDFYj47Xa2tfniztNBvpHFcgdDFtNSaQGblhHzy-DsyL5JhFyo-32ust-621SzcqfyL-SENSjuDpfd3lt5q16qZDJwXd8EGbkju_tRw8mNp_IZ9Dja8SuYuW_9QP6u39_ivI5O1WvVJzGQU8szl7C"/>
                 <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-background-dark rounded-full"></div>
             </div>
             <div>
@@ -287,7 +339,7 @@
              <div class="mb-6">
                 <div class="relative group">
                     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
-                    <input class="w-full bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-sm dark:text-white" placeholder="Search by name" type="text"/>
+                    <input id="labour-search-input" class="w-full bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-sm dark:text-white" placeholder="Search by name or mobile" type="text"/>
                 </div>
             </div>
             <div class="flex items-center justify-between mb-4">
@@ -315,6 +367,13 @@
                 <script type="text/javascript" src="https://www.highperformanceformat.com/78deddac9721d5b7a4df97bcfc32679d/invoke.js"></script>
             </div>
 
+            <div class="mb-6">
+                <div class="relative group">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
+                    <input id="conductor-search-input" class="w-full bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-sm dark:text-white" placeholder="Search by name or mobile" type="text"/>
+                </div>
+            </div>
+
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">All Conductors</h2>
                 <button class="text-primary text-xs font-semibold hover:underline">View All</button>
@@ -338,6 +397,13 @@
                     };
                 </script>
                 <script type="text/javascript" src="https://www.highperformanceformat.com/78deddac9721d5b7a4df97bcfc32679d/invoke.js"></script>
+            </div>
+
+             <div class="mb-6">
+                <div class="relative group">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
+                    <input id="room-search-input" class="w-full bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-sm dark:text-white" placeholder="Search by name or mobile" type="text"/>
+                </div>
             </div>
 
              <div class="flex items-center justify-between mb-4">
@@ -365,13 +431,27 @@
                 <script type="text/javascript" src="https://www.highperformanceformat.com/78deddac9721d5b7a4df97bcfc32679d/invoke.js"></script>
             </div>
 
-            <!-- Wallet Card -->
+            <!-- Wallet Card (MODIFIED) -->
             <div class="w-full bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl p-6 text-white shadow-lg mb-6 relative overflow-hidden">
                 <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
                 <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-black/10 rounded-full blur-2xl"></div>
                 
-                <!-- Withdraw Button (NEW) -->
-                <button id="open-withdraw-btn" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white text-xs font-bold py-1 px-3 rounded-full transition-colors backdrop-blur-sm flex items-center gap-1">
+                <!-- Profile Section inside Card -->
+                <div class="flex items-center justify-between mb-6 border-b border-white/20 pb-4">
+                    <div class="flex items-center gap-3">
+                         <img id="wallet-card-img" alt="Profile" class="w-12 h-12 rounded-full object-cover border-2 border-white/50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUKvT3-9wsXtOXuexCaR4tiCdUDIasbk5S86_Kb7UTVUKQynrMvwS7CQwGtG-y4bKuEHG0AcZiK38pT0qy4NO4Qk0XTxQ8J-MzZiy5bbfdg38hbjAmggQ2rXdgDFYj47Xa2tfniztNBvpHFcgdDFtNSaQGblhHzy-DsyL5JhFyo-32ust-621SzcqfyL-SENSjuDpfd3lt5q16qZDJwXd8EGbkju_tRw8mNp_IZ9Dja8SuYuW_9QP6u39_ivI5O1WvVJzGQU8szl7C">
+                         <div>
+                             <h3 id="wallet-card-name" class="font-bold text-lg">User Name</h3>
+                             <p class="text-[10px] opacity-80 uppercase tracking-wide">Manager Account</p>
+                         </div>
+                    </div>
+                    <button onclick="openUpdateProfileScreen()" class="p-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors backdrop-blur-sm shadow-sm">
+                        <span class="material-symbols-outlined text-sm">edit</span>
+                    </button>
+                </div>
+
+                <!-- Withdraw Button -->
+                <button id="open-withdraw-btn" class="absolute bottom-6 right-6 bg-white/20 hover:bg-white/30 text-white text-xs font-bold py-1 px-3 rounded-full transition-colors backdrop-blur-sm flex items-center gap-1">
                     Withdraw <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </button>
 
@@ -430,6 +510,63 @@
 
             <!-- Logout Button -->
             <button id="logout-btn" class="mt-6 w-full bg-primary/10 text-primary py-3 rounded-lg font-semibold hover:bg-primary/20 transition-colors border border-primary/20">Logout</button>
+        </div>
+
+        <!-- NEW: Update Profile Screen -->
+        <div id="update-profile-screen" class="full-screen-overlay bg-background-light dark:bg-background-dark p-4">
+            <div class="flex items-center gap-3 mb-6">
+                <button onclick="document.getElementById('update-profile-screen').classList.remove('active')" class="p-2 bg-white dark:bg-card-dark rounded-full shadow hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-slate-800 dark:text-white">arrow_back</span>
+                </button>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Update Profile</h2>
+            </div>
+            
+            <div class="bg-white dark:bg-card-dark rounded-2xl shadow border border-slate-200 dark:border-slate-700 p-6">
+                <div class="flex flex-col items-center mb-6">
+                    <img id="update-profile-img-preview" src="" class="w-24 h-24 rounded-full object-cover border-4 border-slate-100 dark:border-slate-800 mb-3">
+                    <p class="text-xs text-slate-500">Profile Picture URL is synced with database.</p>
+                </div>
+                
+                <form id="update-profile-form" class="space-y-4">
+                     <!-- Image URL Input -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Profile Image URL</label>
+                        <input type="text" id="update-profile-url" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20" placeholder="Paste image link">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Full Name</label>
+                        <input type="text" id="update-name" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Mobile Number</label>
+                        <input type="tel" id="update-mobile" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Email Address</label>
+                        <input type="email" id="update-email" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20" readonly> <!-- Email usually shouldn't change easily without re-auth, making readonly for safety but shows data -->
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="text" id="update-password" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20">
+                             <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">lock</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Wallet MPIN</label>
+                        <input type="text" id="update-mpin" maxlength="4" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl p-3 outline-none text-sm text-slate-900 dark:text-white transition-colors focus:ring-2 focus:ring-primary/20 tracking-widest text-center font-bold">
+                    </div>
+
+                    <button type="button" id="save-profile-btn" class="w-full mt-4 bg-primary text-white py-3 rounded-xl font-bold hover:bg-opacity-90 transition-all shadow-lg shadow-orange-500/30">
+                        Update Profile
+                    </button>
+                </form>
+            </div>
         </div>
 
         <!-- Withdrawal Screen (NEW) -->
@@ -612,7 +749,7 @@
                     </button>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">Labour Details</h2>
                 </div>
-                <button onclick="openClearTotalDialog()" class="text-sm font-bold text-red-500 hover:text-red-700 transition-colors">Clear</button>
+                <button onclick="openClearOptionsDialog()" class="text-sm font-bold text-red-500 hover:text-red-700 transition-colors">Clear</button>
             </div>
 
             <!-- Top Details Card -->
@@ -792,11 +929,14 @@
 
         <!-- View All History Screen -->
         <div id="view-all-history-screen" class="full-screen-overlay bg-background-light dark:bg-background-dark p-4">
-            <div class="flex items-center gap-3 mb-4">
-                <button onclick="document.getElementById('view-all-history-screen').classList.remove('active')" class="p-2 bg-white dark:bg-card-dark rounded-full shadow hover:scale-105 transition-transform">
-                    <span class="material-symbols-outlined text-slate-800 dark:text-white">arrow_back</span>
-                </button>
-                <h2 class="text-xl font-bold text-slate-900 dark:text-white">All History</h2>
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="document.getElementById('view-all-history-screen').classList.remove('active'); cancelHistorySelection();" class="p-2 bg-white dark:bg-card-dark rounded-full shadow hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-slate-800 dark:text-white">arrow_back</span>
+                    </button>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">All History</h2>
+                </div>
+                <button id="history-select-all-btn" onclick="selectAllHistory()" class="text-primary text-sm font-bold hidden">Select All</button>
             </div>
             
             <!-- Summary Header for All History (Added) -->
@@ -804,10 +944,24 @@
                 <!-- JS will populate -->
             </div>
 
-            <div class="flex-1 overflow-y-auto bg-white dark:bg-card-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
-                <div id="all-history-list" class="flex flex-col">
+            <div class="flex-1 overflow-y-auto bg-white dark:bg-card-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 relative">
+                <div id="all-history-list" class="flex flex-col pb-20">
                     <p class="text-center text-slate-400 text-sm py-10">Loading all history...</p>
                 </div>
+            </div>
+
+            <!-- Floating Action Dialog for History Selection -->
+            <div id="history-floating-dialog" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-card-dark shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 z-50 hidden border border-slate-200 dark:border-slate-700 fade-in-up">
+                <button onclick="cancelHistorySelection()" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <button onclick="editSelectedHistory()" class="text-blue-500 hover:text-blue-700 transition-colors">
+                    <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button onclick="deleteSelectedHistory()" class="text-red-500 hover:text-red-700 transition-colors">
+                    <span class="material-symbols-outlined">delete</span>
+                </button>
             </div>
         </div>
 
@@ -819,7 +973,7 @@
                 </button>
                 <h2 class="text-xl font-bold text-slate-900 dark:text-white">Notifications</h2>
             </div>
-            <div id="notification-list" class="space-y-3">
+            <div id="notification-list" class="space-y-3 overflow-x-hidden">
                 <!-- JS will populate this -->
                 <p class="text-center text-slate-400 text-sm py-10">Loading notifications...</p>
             </div>
@@ -835,11 +989,12 @@
             </div>
             
             <div class="bg-white dark:bg-card-dark p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-700">
+                <img id="nd-image" src="" class="w-full h-48 object-cover rounded-xl mb-4 hidden">
                 <span id="nd-date" class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 block">...</span>
                 <h3 id="nd-title" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">...</h3>
                 <p id="nd-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">...</p>
                 
-                <button id="nd-action-btn" class="w-full py-3 rounded-xl border-2 border-primary text-primary font-bold hover:bg-primary hover:text-white transition-colors">
+                <button id="nd-action-btn" class="w-full py-3 rounded-xl border-2 border-primary text-primary font-bold hover:bg-primary hover:text-white transition-colors hidden">
                     View
                 </button>
             </div>
@@ -1198,6 +1353,36 @@
     </div>
 </div>
 
+<!-- Edit History Item Dialog (NEW) -->
+<div id="edit-history-dialog" class="dialog-overlay">
+    <div class="dialog-content">
+        <h3 class="text-lg font-bold mb-4 text-slate-900 dark:text-white">Edit Amount</h3>
+        <input type="number" id="edit-history-amount" placeholder="Enter New Amount" class="w-full mb-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-sm text-slate-900 dark:text-white">
+        <div class="flex gap-2">
+            <button onclick="document.getElementById('edit-history-dialog').classList.remove('show')" class="w-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">Cancel</button>
+            <button id="save-edit-history-btn" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">Update</button>
+        </div>
+    </div>
+</div>
+
+<!-- NEW: Clear Selection Dialog for Labour View -->
+<div id="clear-selection-dialog" class="dialog-overlay">
+    <div class="dialog-content fade-in-up">
+        <h3 class="text-lg font-bold mb-4 text-slate-900 dark:text-white">Clear History</h3>
+        <div class="space-y-3">
+            <div onclick="performClear('work')" class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="font-semibold text-slate-800 dark:text-white">Clear Total Work Amount</span>
+                <span class="material-symbols-outlined text-slate-400">delete</span>
+            </div>
+            <div onclick="performClear('advance')" class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="font-semibold text-slate-800 dark:text-white">Clear Total Advance Amount</span>
+                <span class="material-symbols-outlined text-slate-400">delete</span>
+            </div>
+        </div>
+        <button onclick="document.getElementById('clear-selection-dialog').classList.remove('show')" class="w-full mt-6 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">Cancel</button>
+    </div>
+</div>
+
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
@@ -1265,6 +1450,15 @@
     
     // Withdrawal Variables
     let currentBankData = null;
+    
+    // Update Profile Variables
+    const updateProfileScreen = document.getElementById('update-profile-screen');
+    const saveProfileBtn = document.getElementById('save-profile-btn');
+    
+    // History Selection Variables
+    let selectedHistoryKeys = [];
+    let longPressTimer;
+    let currentHistoryContext = ''; // 'labour', 'conductor', 'room'
 
     // Elements
     const authScreen = document.getElementById('auth-screen');
@@ -1412,6 +1606,11 @@
     const openWithdrawHistoryBtn = document.getElementById('open-withdraw-history');
     const withdrawalList = document.getElementById('withdrawal-list');
     const historyTabs = document.querySelectorAll('.history-tab');
+    
+    // Search Inputs
+    const labourSearchInput = document.getElementById('labour-search-input');
+    const conductorSearchInput = document.getElementById('conductor-search-input');
+    const roomSearchInput = document.getElementById('room-search-input');
 
     // Indian Banks List
     const indianBanks = [
@@ -1508,7 +1707,17 @@
             database.ref(`users/${user.uid}`).once('value').then(snapshot => {
                 const userData = snapshot.val();
                 if(userData) {
-                    document.getElementById('user-name').textContent = userData.name || user.email.split('@')[0];
+                    const userName = userData.name || user.email.split('@')[0];
+                    const userImg = userData.profileimage || "https://lh3.googleusercontent.com/aida-public/AB6AXuAUKvT3-9wsXtOXuexCaR4tiCdUDIasbk5S86_Kb7UTVUKQynrMvwS7CQwGtG-y4bKuEHG0AcZiK38pT0qy4NO4Qk0XTxQ8J-MzZiy5bbfdg38hbjAmggQ2rXdgDFYj47Xa2tfniztNBvpHFcgdDFtNSaQGblhHzy-DsyL5JhFyo-32ust-621SzcqfyL-SENSjuDpfd3lt5q16qZDJwXd8EGbkju_tRw8mNp_IZ9Dja8SuYuW_9QP6u39_ivI5O1WvVJzGQU8szl7C";
+
+                    // Update Top Header
+                    document.getElementById('user-name').textContent = userName;
+                    document.getElementById('header-profile-img').src = userImg;
+
+                    // Update Wallet Card in Profile Tab
+                    document.getElementById('wallet-card-name').textContent = userName;
+                    document.getElementById('wallet-card-img').src = userImg;
+
                     if (!userData.promoCode) {
                         database.ref(`users/${user.uid}`).update({ promoCode: currentUserPromo });
                     }
@@ -1644,8 +1853,10 @@
             
             if (tabId === 'profile-tab') {
                 hideHeader();
+                fab.style.display = 'none'; // Hide FAB on Profile Tab
             } else {
                 showHeader();
+                fab.style.display = 'flex'; // Show FAB on other tabs
             }
         });
     });
@@ -1672,6 +1883,71 @@
         showHeader();
     });
 
+    // --- Update Profile Logic ---
+    window.openUpdateProfileScreen = function() {
+        updateProfileScreen.classList.add('active');
+        hideHeader();
+        
+        // Fetch current data to populate form
+        if(currentUserId) {
+            database.ref(`users/${currentUserId}`).once('value').then(snapshot => {
+                const data = snapshot.val();
+                if(data) {
+                    document.getElementById('update-name').value = data.name || '';
+                    document.getElementById('update-mobile').value = data.mobile || '';
+                    document.getElementById('update-email').value = data.gmail || '';
+                    document.getElementById('update-password').value = data.Password || '';
+                    document.getElementById('update-mpin').value = data.mpin || '';
+                    document.getElementById('update-profile-url').value = data.profileimage || '';
+                    document.getElementById('update-profile-img-preview').src = data.profileimage || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAUKvT3-9wsXtOXuexCaR4tiCdUDIasbk5S86_Kb7UTVUKQynrMvwS7CQwGtG-y4bKuEHG0AcZiK38pT0qy4NO4Qk0XTxQ8J-MzZiy5bbfdg38hbjAmggQ2rXdgDFYj47Xa2tfniztNBvpHFcgdDFtNSaQGblhHzy-DsyL5JhFyo-32ust-621SzcqfyL-SENSjuDpfd3lt5q16qZDJwXd8EGbkju_tRw8mNp_IZ9Dja8SuYuW_9QP6u39_ivI5O1WvVJzGQU8szl7C';
+                }
+            });
+        }
+    };
+    
+    document.getElementById('update-profile-url').addEventListener('input', function() {
+        const url = this.value;
+        if(url) {
+             document.getElementById('update-profile-img-preview').src = url;
+        }
+    });
+
+    saveProfileBtn.addEventListener('click', () => {
+        if(!currentUserId) return;
+        
+        const newName = document.getElementById('update-name').value.trim();
+        const newMobile = document.getElementById('update-mobile').value.trim();
+        const newPass = document.getElementById('update-password').value.trim();
+        const newMpin = document.getElementById('update-mpin').value.trim();
+        const newImg = document.getElementById('update-profile-url').value.trim();
+
+        const updates = {
+            name: newName,
+            mobile: newMobile,
+            Password: newPass,
+            mpin: newMpin,
+            profileimage: newImg
+        };
+
+        database.ref(`users/${currentUserId}`).update(updates)
+            .then(() => {
+                showToast("Profile Updated Successfully!");
+                updateProfileScreen.classList.remove('active');
+                
+                // Refresh local UI instantly
+                document.getElementById('user-name').textContent = newName;
+                document.getElementById('wallet-card-name').textContent = newName;
+                if(newImg) {
+                    document.getElementById('header-profile-img').src = newImg;
+                    document.getElementById('wallet-card-img').src = newImg;
+                }
+            })
+            .catch((error) => {
+                alert("Error updating profile: " + error.message);
+            });
+    });
+
+
     // --- Notification Logic ---
     notificationBellBtn.addEventListener('click', () => {
         notificationScreen.classList.add('active');
@@ -1685,40 +1961,114 @@
 
     function loadNotifications() {
         if (!currentUserId) return;
-        database.ref('notifications').on('value', snapshot => {
+        database.ref('notification').on('value', snapshot => {
             notificationList.innerHTML = '';
             const data = snapshot.val();
             let hasData = false;
             
+            // Get hidden notifications from localStorage
+            const hiddenNotifs = JSON.parse(localStorage.getItem('hiddenNotifications') || '[]');
+            
             if (data) {
-                // Convert to array and sort by date descending (assuming timestamp or date format allows sort)
-                const notifications = Object.values(data).reverse(); // Simple reverse for now
+                // Convert to array and sort by date descending
+                const notifications = Object.keys(data).map(key => ({ id: key, ...data[key] })).reverse();
 
                 notifications.forEach(notif => {
-                    hasData = true;
-                    // Provide default values if missing
-                    const title = notif.title || 'Notification';
-                    const desc = notif.description || '';
-                    const date = notif.date || new Date().toLocaleDateString();
-                    const link = notif.link || '';
-                    
-                    // Safe strings for onclick
-                    const safeTitle = title.replace(/'/g, "\\'");
-                    const safeDesc = desc.replace(/'/g, "\\'");
-                    const safeDate = date.replace(/'/g, "\\'");
-                    const safeLink = link.replace(/'/g, "\\'");
+                    // Check if notification is hidden
+                    if (hiddenNotifs.includes(notif.id)) return;
 
-                    notificationList.innerHTML += `
-                        <div class="bg-white dark:bg-card-dark p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                            <div class="flex-1 pr-4">
-                                <h4 class="font-bold text-slate-800 dark:text-white mb-1 line-clamp-1">${title}</h4>
-                                <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">${date}</p>
+                    // Check targeting logic
+                    let isTargeted = false;
+                    if (notif.userIds && Array.isArray(notif.userIds)) {
+                        // If userIds exists, check if current user is in the list
+                        if (notif.userIds.includes(currentUserId)) {
+                            isTargeted = true;
+                        }
+                    } else {
+                        // If userIds doesn't exist or is null, it's for everyone
+                        isTargeted = true;
+                    }
+
+                    if (isTargeted) {
+                        hasData = true;
+                        const title = notif.text || 'Notification';
+                        const desc = notif.discrimination || '';
+                        const date = notif.date || '';
+                        const time = notif.time || '';
+                        const image = notif.image || '';
+                        
+                        // Safe strings for onclick
+                        const safeTitle = title.replace(/'/g, "\\'");
+                        const safeDesc = desc.replace(/'/g, "\\'");
+                        const safeDate = date.replace(/'/g, "\\'");
+                        const safeImage = image.replace(/'/g, "\\'");
+                        
+                        let imageHtml = '';
+                        if(image) {
+                            imageHtml = `<img src="${image}" class="w-12 h-12 rounded-lg object-cover mr-3">`;
+                        }
+
+                        const item = document.createElement('div');
+                        item.className = 'notification-item bg-white dark:bg-card-dark p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-start group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors mb-3';
+                        item.innerHTML = `
+                            ${imageHtml}
+                            <div class="flex-1 pr-2 overflow-hidden">
+                                <div class="flex justify-between items-start mb-1">
+                                    <h4 class="font-bold text-slate-800 dark:text-white text-sm line-clamp-1">${title}</h4>
+                                    <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide whitespace-nowrap ml-2">${date}</p>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${desc}</p>
                             </div>
-                            <button onclick="openNotificationDetails('${safeTitle}', '${safeDesc}', '${safeDate}', '${safeLink}')" class="p-2 bg-slate-100 dark:bg-slate-700 rounded-full text-primary group-hover:scale-110 transition-transform">
-                                <span class="material-symbols-outlined text-lg">visibility</span>
-                            </button>
-                        </div>
-                    `;
+                        `;
+                        
+                        // Swipe Logic
+                        let startX;
+                        item.addEventListener('touchstart', (e) => {
+                            startX = e.touches[0].clientX;
+                        });
+                        
+                        item.addEventListener('touchmove', (e) => {
+                            let currentX = e.touches[0].clientX;
+                            let diff = currentX - startX;
+                            if (Math.abs(diff) < 150) {
+                                item.style.transform = `translateX(${diff}px)`;
+                            }
+                        });
+                        
+                        item.addEventListener('touchend', (e) => {
+                            let endX = e.changedTouches[0].clientX;
+                            let diff = endX - startX;
+                            
+                            if (Math.abs(diff) > 100) { // Threshold for hide
+                                // Animate out
+                                item.style.transition = 'all 0.3s ease';
+                                item.style.transform = diff > 0 ? 'translateX(100%)' : 'translateX(-100%)';
+                                item.style.opacity = '0';
+                                item.style.height = '0';
+                                item.style.margin = '0';
+                                item.style.padding = '0';
+                                
+                                // Hide locally
+                                setTimeout(() => {
+                                    const currentHidden = JSON.parse(localStorage.getItem('hiddenNotifications') || '[]');
+                                    currentHidden.push(notif.id);
+                                    localStorage.setItem('hiddenNotifications', JSON.stringify(currentHidden));
+                                    item.remove();
+                                    
+                                    // Check if list is empty
+                                    if (notificationList.children.length === 0) {
+                                        notificationList.innerHTML = '<p class="text-center text-slate-400 text-sm py-10">No new notifications.</p>';
+                                    }
+                                }, 300);
+                            } else {
+                                // Reset
+                                item.style.transform = 'translateX(0)';
+                            }
+                        });
+
+                        item.onclick = () => openNotificationDetails(safeTitle, safeDesc, safeDate, safeImage);
+                        notificationList.appendChild(item);
+                    }
                 });
             }
 
@@ -1728,17 +2078,17 @@
         });
     }
 
-    window.openNotificationDetails = function(title, desc, date, link) {
+    window.openNotificationDetails = function(title, desc, date, image) {
         document.getElementById('nd-title').textContent = title;
         document.getElementById('nd-desc').textContent = desc;
         document.getElementById('nd-date').textContent = date;
         
-        const btn = document.getElementById('nd-action-btn');
-        if (link && link.trim() !== "") {
-            btn.style.display = 'block';
-            btn.onclick = function() { window.open(link, '_blank'); };
+        const imgEl = document.getElementById('nd-image');
+        if (image && image !== 'undefined' && image !== '') {
+            imgEl.src = image;
+            imgEl.classList.remove('hidden');
         } else {
-            btn.style.display = 'none';
+            imgEl.classList.add('hidden');
         }
         
         notificationDetailsScreen.classList.add('active');
@@ -2678,12 +3028,14 @@
     // --- View All Screen Logic ---
     window.openViewAllScreen = function() {
         viewAllHistoryScreen.classList.add('active');
+        currentHistoryContext = 'labour';
         loadAllWorkHistory(currentLabourViewName);
     }
     
     // NEW: View all for Conductor
     window.openConductorViewAll = function() {
         viewAllHistoryScreen.classList.add('active');
+        currentHistoryContext = 'conductor';
         const listContainer = document.getElementById('all-history-list');
         listContainer.innerHTML = '<p class="text-center text-slate-400 text-sm py-10">Loading...</p>';
         document.getElementById('all-history-stats').innerHTML = ''; // Clear stats for conductor view (or implement separately)
@@ -2702,15 +3054,20 @@
                         if(entry.amount) amountHtml = `<span class="border border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 text-xs font-bold px-2 py-1 rounded">+ ₹${entry.amount}</span>`;
                         else if(entry.advance) amountHtml = `<span class="border border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 text-xs font-bold px-2 py-1 rounded">- ₹${entry.advance}</span>`;
                         
-                        listContainer.innerHTML += `
-                            <div class="flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700">
-                                <div>
-                                    <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
-                                    <p class="text-[10px] text-slate-400 dark:text-slate-500">${entry.labour || 'Work'}</p>
-                                </div>
-                                ${amountHtml}
+                        const item = document.createElement('div');
+                        item.className = 'flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700 select-none';
+                        item.setAttribute('data-key', key);
+                        item.innerHTML = `
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
+                                <p class="text-[10px] text-slate-400 dark:text-slate-500">${entry.labour || 'Work'}</p>
                             </div>
+                            ${amountHtml}
                         `;
+                        
+                        // Add Long Press Logic
+                        addLongPressListener(item, key);
+                        listContainer.appendChild(item);
                     }
                 });
             }
@@ -2758,15 +3115,20 @@
                              amountHtml = `<span class="border border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-bold px-2 py-1 rounded">ABSENT</span>`;
                         }
 
-                        // Full width, no gap styling
-                        listContainer.innerHTML += `
-                            <div class="flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
-                                <div>
-                                    <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
-                                    <p class="text-[10px] text-slate-400 dark:text-slate-500">${dayStr}</p>
-                                </div>
-                                ${amountHtml}
-                            </div>`;
+                        const item = document.createElement('div');
+                        item.className = 'flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 select-none';
+                        item.setAttribute('data-key', key);
+                        item.innerHTML = `
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
+                                <p class="text-[10px] text-slate-400 dark:text-slate-500">${dayStr}</p>
+                            </div>
+                            ${amountHtml}
+                        `;
+                        
+                        // Add Long Press Listener
+                        addLongPressListener(item, key);
+                        listContainer.appendChild(item);
                     }
                 });
             }
@@ -2807,27 +3169,33 @@
         }
     });
 
-    // --- Clear Total Logic ---
-    window.openClearTotalDialog = function() {
-        clearTotalDialog.classList.add('show');
+    // --- Clear Total Logic (UPDATED) ---
+    window.openClearOptionsDialog = function() {
+        document.getElementById('clear-selection-dialog').classList.add('show');
     }
 
-    btnClearTotalConfirm.addEventListener('click', () => {
-        if(!currentLabourViewName) return;
-        database.ref('addwork').orderByChild('userid').equalTo(currentUserId).once('value', snapshot => {
-            const data = snapshot.val();
-            if(data) {
-                const updates = {};
-                Object.keys(data).forEach(key => {
-                    if(data[key].name === currentLabourViewName && data[key].amount) updates[key] = null;
-                });
-                database.ref('addwork').update(updates).then(() => {
-                    showToast("All Work Cleared!");
-                    clearTotalDialog.classList.remove('show');
-                });
-            }
+    window.performClear = function(type) {
+        if(!currentLabourViewKey) return;
+        
+        const updates = {};
+        if (type === 'work') {
+            updates[`users/${currentUserId}/labour/${currentLabourViewKey}/lastClearedWork`] = Date.now();
+        } else if (type === 'advance') {
+            updates[`users/${currentUserId}/labour/${currentLabourViewKey}/lastClearedAdvance`] = Date.now();
+        }
+        
+        database.ref().update(updates).then(() => {
+            showToast(type === 'work' ? "Total Work Cleared!" : "Total Advance Cleared!");
+            document.getElementById('clear-selection-dialog').classList.remove('show');
+            loadWorkHistory(currentLabourViewName); // Refresh view
         });
-    });
+    }
+
+    // --- Clear Total Logic (Old - kept for compatibility if needed, but replaced by new dialog) ---
+    window.openClearTotalDialog = function() {
+        // Redirect to new dialog
+        openClearOptionsDialog();
+    }
 
     // --- Clear Advance Logic ---
     window.openClearAdvanceDialog = function() {
@@ -3063,8 +3431,10 @@
     // 6. View All Room History
     window.openRoomViewAll = function() {
         viewAllHistoryScreen.classList.add('active');
+        currentHistoryContext = 'room';
         const listContainer = document.getElementById('all-history-list');
         listContainer.innerHTML = '<p class="text-center text-slate-400 text-sm py-10">Loading...</p>';
+        document.getElementById('all-history-stats').innerHTML = '';
         
         database.ref('roombill').orderByChild('userid').equalTo(currentUserId).once('value', snapshot => {
             listContainer.innerHTML = '';
@@ -3080,18 +3450,172 @@
                         if(entry.amount) amountHtml = `<span class="border border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 text-xs font-bold px-2 py-1 rounded">+ ₹${entry.amount}</span>`;
                         else if(entry.advance) amountHtml = `<span class="border border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 text-xs font-bold px-2 py-1 rounded">- ₹${entry.advance}</span>`;
                         
-                        listContainer.innerHTML += `
-                            <div class="flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
-                                <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
-                                ${amountHtml}
-                            </div>
+                        const item = document.createElement('div');
+                        item.className = 'flex justify-between items-center py-2 px-2 w-full border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 select-none';
+                        item.setAttribute('data-key', key);
+                        item.innerHTML = `
+                            <p class="text-sm font-medium text-slate-800 dark:text-white">${dateStr}</p>
+                            ${amountHtml}
                         `;
+                        
+                        addLongPressListener(item, key);
+                        listContainer.appendChild(item);
                     }
                 });
             }
             if (!hasData) listContainer.innerHTML = '<p class="text-center text-slate-400 text-sm py-10">No history found.</p>';
         });
     }
+    
+    // --- History Selection Logic ---
+    function addLongPressListener(element, key) {
+        element.addEventListener('touchstart', (e) => {
+            longPressTimer = setTimeout(() => {
+                toggleHistorySelection(key, element);
+            }, 600); // 600ms for long press
+        });
+
+        element.addEventListener('touchend', () => {
+            clearTimeout(longPressTimer);
+        });
+        
+        element.addEventListener('touchmove', () => {
+            clearTimeout(longPressTimer);
+        });
+        
+        // Also support mouse for desktop testing
+        element.addEventListener('mousedown', () => {
+            longPressTimer = setTimeout(() => {
+                toggleHistorySelection(key, element);
+            }, 600);
+        });
+        
+        element.addEventListener('mouseup', () => {
+            clearTimeout(longPressTimer);
+        });
+        
+        // Click to toggle if selection mode is active
+        element.addEventListener('click', () => {
+            if (selectedHistoryKeys.length > 0) {
+                toggleHistorySelection(key, element);
+            }
+        });
+    }
+    
+    function toggleHistorySelection(key, element) {
+        const index = selectedHistoryKeys.indexOf(key);
+        if (index > -1) {
+            selectedHistoryKeys.splice(index, 1);
+            element.classList.remove('history-item-selected');
+        } else {
+            selectedHistoryKeys.push(key);
+            element.classList.add('history-item-selected');
+        }
+        updateHistorySelectionUI();
+    }
+    
+    function updateHistorySelectionUI() {
+        const selectAllBtn = document.getElementById('history-select-all-btn');
+        const floatingDialog = document.getElementById('history-floating-dialog');
+        
+        if (selectedHistoryKeys.length > 0) {
+            selectAllBtn.classList.remove('hidden');
+            floatingDialog.classList.remove('hidden');
+        } else {
+            selectAllBtn.classList.add('hidden');
+            floatingDialog.classList.add('hidden');
+        }
+    }
+    
+    window.selectAllHistory = function() {
+        const listItems = document.querySelectorAll('#all-history-list > div');
+        selectedHistoryKeys = [];
+        listItems.forEach(item => {
+            const key = item.getAttribute('data-key');
+            if (key) {
+                selectedHistoryKeys.push(key);
+                item.classList.add('history-item-selected');
+            }
+        });
+        updateHistorySelectionUI();
+    }
+    
+    window.cancelHistorySelection = function() {
+        selectedHistoryKeys = [];
+        const listItems = document.querySelectorAll('#all-history-list > div');
+        listItems.forEach(item => item.classList.remove('history-item-selected'));
+        updateHistorySelectionUI();
+    }
+    
+    window.deleteSelectedHistory = function() {
+        if (selectedHistoryKeys.length === 0) return;
+        
+        if (confirm(`Delete ${selectedHistoryKeys.length} items?`)) {
+            let dbPath = 'addwork';
+            if (currentHistoryContext === 'conductor') dbPath = 'cwork';
+            if (currentHistoryContext === 'room') dbPath = 'roombill';
+            
+            const updates = {};
+            selectedHistoryKeys.forEach(key => {
+                updates[key] = null;
+            });
+            
+            database.ref(dbPath).update(updates).then(() => {
+                showToast("Items Deleted!");
+                cancelHistorySelection();
+                // Refresh list
+                if (currentHistoryContext === 'labour') loadAllWorkHistory(currentLabourViewName);
+                else if (currentHistoryContext === 'conductor') openConductorViewAll();
+                else if (currentHistoryContext === 'room') openRoomViewAll();
+            });
+        }
+    }
+    
+    window.editSelectedHistory = function() {
+        if (selectedHistoryKeys.length !== 1) {
+            alert("Please select exactly one item to edit.");
+            return;
+        }
+        
+        // Open simple edit dialog
+        document.getElementById('edit-history-amount').value = '';
+        document.getElementById('edit-history-dialog').classList.add('show');
+    }
+    
+    document.getElementById('save-edit-history-btn').addEventListener('click', () => {
+        const newAmount = document.getElementById('edit-history-amount').value;
+        if (!newAmount) {
+            alert("Enter amount");
+            return;
+        }
+        
+        const key = selectedHistoryKeys[0];
+        let dbPath = 'addwork';
+        if (currentHistoryContext === 'conductor') dbPath = 'cwork';
+        if (currentHistoryContext === 'room') dbPath = 'roombill';
+        
+        // We need to check if it was amount or advance to update correctly
+        database.ref(`${dbPath}/${key}`).once('value').then(snapshot => {
+            const data = snapshot.val();
+            const updates = {};
+            if (data.amount) updates.amount = newAmount;
+            else if (data.advance) updates.advance = newAmount;
+            else {
+                alert("Cannot edit this type of entry.");
+                return;
+            }
+            
+            database.ref(`${dbPath}/${key}`).update(updates).then(() => {
+                showToast("Updated Successfully!");
+                document.getElementById('edit-history-dialog').classList.remove('show');
+                cancelHistorySelection();
+                // Refresh list
+                if (currentHistoryContext === 'labour') loadAllWorkHistory(currentLabourViewName);
+                else if (currentHistoryContext === 'conductor') openConductorViewAll();
+                else if (currentHistoryContext === 'room') openRoomViewAll();
+            });
+        });
+    });
 
     // 7. Clear Room Logic
     window.openClearRoomTotalDialog = function() {
@@ -3163,6 +3687,39 @@
     setupAdd(addLabourForm, 'labour', labourDialogOverlay);
     setupAdd(addConductorForm, 'conductor', conductorDialogOverlay);
     setupAdd(addRoomForm, 'room', roomDialogOverlay);
+    
+    // --- Search Logic Implementation ---
+    function filterGrid(inputId, gridId) {
+        const input = document.getElementById(inputId);
+        const grid = document.getElementById(gridId);
+        
+        input.addEventListener('input', function() {
+            const filter = this.value.toLowerCase();
+            const items = grid.children;
+            
+            Array.from(items).forEach(item => {
+                // We need to access the name and mobile from the rendered HTML
+                // The structure is: div > div(flex) > h3(name) AND div > div(flex) > span(mobile)
+                // A safer way is to add data attributes in renderData, but let's try DOM traversal first
+                // or update renderData to include data attributes for easier searching.
+                
+                // Let's use the data attributes approach for robustness.
+                const name = item.getAttribute('data-name') ? item.getAttribute('data-name').toLowerCase() : '';
+                const mobile = item.getAttribute('data-mobile') ? item.getAttribute('data-mobile').toLowerCase() : '';
+                
+                if (name.includes(filter) || mobile.includes(filter)) {
+                    item.style.display = "";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        });
+    }
+    
+    // Initialize Search Listeners
+    filterGrid('labour-search-input', 'labour-grid');
+    filterGrid('conductor-search-input', 'conductor-grid');
+    filterGrid('room-search-input', 'room-grid');
 
     // --- Render Function (Modified for Labour Dropdown) ---
     function renderData(snapshot, gridElement, emptyMessage, type = null) {
@@ -3276,8 +3833,9 @@
                     onclickAttr = `class="bg-white dark:bg-card-dark p-4 rounded-xl shadow border border-slate-200 dark:border-slate-700"`;
                 }
 
+                // Added data-name and data-mobile attributes for search functionality
                 const cardHtml = `
-                    <div ${onclickAttr}>
+                    <div ${onclickAttr} data-name="${entry.name}" data-mobile="${entry.mobile}">
                         ${arrowBtn}
                         <div class="flex justify-between items-start pr-8">
                             <h3 class="font-bold text-lg text-slate-800 dark:text-white">${entry.name}</h3>
